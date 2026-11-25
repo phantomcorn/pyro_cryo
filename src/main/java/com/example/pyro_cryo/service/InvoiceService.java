@@ -46,6 +46,7 @@ public class InvoiceService {
     @Value("${checkout-base-url}")
     private String CHECKOUT_BASE_URL;
 
+    @Transactional
     public PayResponse createInvoice(PayRequestDto dto) throws IOException {
 
         String uuid = UUID.randomUUID().toString();
@@ -61,7 +62,7 @@ public class InvoiceService {
                         .version(Web3jClient.APP_VERSION)
                         .chainId(Web3jClient.CHAIN_ID)
                         .status(dto.getStatus())
-                        .username(dto.getUsername())
+                        .merchant(dto.getMerchant())
                         .build();
 
         //create voucher (signature + data)
@@ -75,6 +76,7 @@ public class InvoiceService {
         return new PayResponse(checkoutUrl, newInvoice.toDto());
     }
 
+    @Transactional
     public Optional<InvoiceDto> getInvoiceDetails(String invoiceId) {
         Optional<Invoice> found = invoiceRepository.findByHashId(invoiceId);
         if (found.isEmpty()) {
@@ -168,9 +170,8 @@ public class InvoiceService {
     public static EventMessage message(Invoice invoice, Status status) {
         return EventMessage.builder()
                 .invoiceId(invoice.getHashId())
-                .merchantAddress(invoice.getMerchantAddress())
                 .status(status)
-                .username(invoice.getUsername())
+                .merchant(invoice.getMerchant())
                 .build();
     }
 }

@@ -58,10 +58,11 @@ public class Invoice {
     @Enumerated(EnumType.STRING)
     Status status = Status.NOT_PAID;
 
-    @Column(name="merchant_username")
-    String username; //who this invoice belongs to
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merchant_username", referencedColumnName = "username")
+    Merchant merchant; //which merchant this invoice belongs to
 
     public InvoiceDto toDto() {
-        return new InvoiceDto(id, hashId, merchantAddress, tokenAddress, amount, name, version, chainId, signature, signatureExpiresAt, status, username);
+        return new InvoiceDto(id, hashId, merchantAddress, tokenAddress, amount, name, version, chainId, signature, signatureExpiresAt, status, merchant.toDto());
     }
 }

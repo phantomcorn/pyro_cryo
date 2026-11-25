@@ -15,4 +15,4 @@ public record InvoiceDto(String id,
                          String signature,
                          BigInteger deadline,
                          Status status,
-                         String username) {}
+                         MerchantDto merchantDto) {}

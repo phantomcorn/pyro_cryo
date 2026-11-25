@@ -3,6 +3,7 @@ package com.example.pyro_cryo.Invoice;
 import com.example.pyro_cryo.dto.InvoiceDto;
 import com.example.pyro_cryo.dto.PayRequestDto;
 import com.example.pyro_cryo.entity.Invoice;
+import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.entity.Status;
 import com.example.pyro_cryo.repository.InvoiceRepository;
 import com.example.pyro_cryo.service.InvoiceService;
@@ -36,6 +37,16 @@ public class InvoiceServiceIntegrationTests {
     @Autowired
     Clock testClock;
 
+    Merchant merchant = Merchant.builder()
+            .username("user1")
+            .password("password")
+            .address("0x1111111111111111111111111111111111111111")
+            .name("Merchant A")
+            .uri("https://www.google.com")
+            .secretKey("9XSRJ+kNQNsRb48eOwrHfd+gWp3zZxKT7/3RNwup3EI=")
+            .successUrl("https://www.google.com/success")
+            .build();
+
     public void changeStatusTo(String hashId, Status status) {
         Optional<Invoice> found = invoiceRepository.findByHashId(hashId);
         if (found.isEmpty()) {
@@ -56,6 +67,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         Assertions.assertEquals(4, invoiceRepository.findAll().size());
@@ -75,6 +87,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -90,6 +103,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -105,6 +119,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -120,6 +135,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -135,6 +151,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -150,6 +167,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -165,6 +183,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -180,6 +199,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
@@ -253,6 +273,7 @@ public class InvoiceServiceIntegrationTests {
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
                 .tokenAddress("22222222222222222222")
+                .merchant(merchant)
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();

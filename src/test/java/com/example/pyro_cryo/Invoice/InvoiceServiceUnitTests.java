@@ -1,6 +1,7 @@
 package com.example.pyro_cryo.Invoice;
 
 import com.example.pyro_cryo.entity.Invoice;
+import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.entity.Status;
 import com.example.pyro_cryo.repository.InvoiceRepository;
 import com.example.pyro_cryo.service.InvoiceService;
@@ -49,12 +50,22 @@ public class InvoiceServiceUnitTests {
     Invoice REORG_INVOICE;
     Invoice CONFIRMED_INVOICE;
 
+    Merchant merchant = Merchant.builder()
+            .username("user1")
+            .password("password")
+            .address("0x1111111111111111111111111111111111111111")
+            .name("Merchant A")
+            .uri("https://www.google.com")
+            .secretKey("9XSRJ+kNQNsRb48eOwrHfd+gWp3zZxKT7/3RNwup3EI=")
+            .successUrl("https://www.google.com/success")
+            .build();
+
     public InvoiceServiceUnitTests() {
         String uuid = UUID.randomUUID().toString();
         UNPAID_INVOICE = Invoice.builder()
             .id(uuid)
             .hashId(Hash.sha3String(uuid))
-            .merchantAddress("0x1111111111111111111111111111111111111111")
+            .merchant(merchant)
             .tokenAddress("0x2222222222222222222222222222222222222222")
             .amount(BigInteger.ONE)
             .name(Web3jClient.APP_NAME)
@@ -64,7 +75,7 @@ public class InvoiceServiceUnitTests {
         DETECTED_INVOICE = Invoice.builder()
                 .id(uuid)
                 .hashId(Hash.sha3String(uuid))
-                .merchantAddress("0x1111111111111111111111111111111111111111")
+                .merchant(merchant)
                 .tokenAddress("0x2222222222222222222222222222222222222222")
                 .amount(BigInteger.ONE)
                 .name(Web3jClient.APP_NAME)
@@ -75,7 +86,7 @@ public class InvoiceServiceUnitTests {
         REORG_INVOICE = Invoice.builder()
                 .id(uuid)
                 .hashId(Hash.sha3String(uuid))
-                .merchantAddress("0x1111111111111111111111111111111111111111")
+                .merchant(merchant)
                 .tokenAddress("0x2222222222222222222222222222222222222222")
                 .amount(BigInteger.ONE)
                 .name(Web3jClient.APP_NAME)
@@ -86,7 +97,7 @@ public class InvoiceServiceUnitTests {
         CONFIRMED_INVOICE = Invoice.builder()
                 .id(uuid)
                 .hashId(Hash.sha3String(uuid))
-                .merchantAddress("0x1111111111111111111111111111111111111111")
+                .merchant(merchant)
                 .tokenAddress("0x2222222222222222222222222222222222222222")
                 .amount(BigInteger.ONE)
                 .name(Web3jClient.APP_NAME)
