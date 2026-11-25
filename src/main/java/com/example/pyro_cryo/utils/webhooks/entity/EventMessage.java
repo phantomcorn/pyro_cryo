@@ -1,5 +1,6 @@
 package com.example.pyro_cryo.utils.webhooks.entity;
 
+import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.entity.Status;
 import com.example.pyro_cryo.utils.webhooks.InvoiceEventStatus;
 import jakarta.persistence.*;
@@ -25,9 +26,6 @@ public class EventMessage {
     @Column(name = "username", nullable = false)
     String username;
 
-    @Column(name = "merchant_address", nullable = false)
-    String merchantAddress;
-
     @Column(name = "invoice_id", nullable = false)
     String invoiceId;
 
@@ -38,6 +36,10 @@ public class EventMessage {
     @Builder.Default
     @Column(name = "is_sent")
     boolean isSent = false;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "merchant_username", referencedColumnName = "username")
+    Merchant merchant;//which merchant this message goes to
 
     public static InvoiceEventStatus statusToInvoiceEventStatus(Status status) {
 

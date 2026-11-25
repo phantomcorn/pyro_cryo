@@ -22,14 +22,12 @@ import java.util.concurrent.CompletionException;
 public class EventMessageWorker implements Runnable {
 
     private final EventMessageService outbox;
-    private final MerchantService merchantService;
     private final RetryTemplate retryTemplate;
     private final HttpClient httpClient;
     private volatile boolean running = true;
 
-    public EventMessageWorker(EventMessageService outbox, MerchantService merchantService, HttpClient httpClient) {
+    public EventMessageWorker(EventMessageService outbox,  HttpClient httpClient) {
         this.outbox = outbox;
-        this.merchantService = merchantService;
         this.httpClient = httpClient;
         retryTemplate = RetryTemplate.builder()
                 .maxAttempts(3).retryOn(RetryableWebhookException.class)
@@ -56,12 +54,9 @@ public class EventMessageWorker implements Runnable {
             return; //we don't need to send webhook for when invoice is created
         }
 
-        //find merchant uri
-        MerchantDto merchantDto = merchantService.findMerchantByUsername(message.getUsername()).orElseThrow(NoSuchElementException::new);
-
         retryTemplate.execute(
                 ctx -> { //try 3 times
-                    send(message.getInvoiceId(), EventMessage.statusToInvoiceEventStatus(message.getStatus()), merchantDto);
+                    send(message);
                     outbox.markAsProcessed(message);
                     return null;
                 },
@@ -72,8 +67,9 @@ public class EventMessageWorker implements Runnable {
         );
     }
 
-    private void send(String invoiceId, InvoiceEventStatus invoiceEventStatus, MerchantDto merchantDto) {
-        HttpRequest request = webhookRequest(invoiceId, invoiceEventStatus, merchantDto);
+    private void send(EventMessage message) {
+
+        HttpRequest request = webhookRequest(message);
         try {
             httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
                     .thenApply(HttpResponse::statusCode)
@@ -97,7 +93,11 @@ public class EventMessageWorker implements Runnable {
         running = false;
     }
 
-    private HttpRequest webhookRequest(String invoiceId, InvoiceEventStatus status, MerchantDto merchantDto) {
+    private HttpRequest webhookRequest(EventMessage message) {
+
+        String invoiceId = message.getInvoiceId();
+        InvoiceEventStatus status = EventMessage.statusToInvoiceEventStatus(message.getStatus());
+        MerchantDto merchantDto = message.getMerchant().toDto();
         JsonObject body = new JsonObject();
         body.put("invoiceId", invoiceId);
         body.put("status", status.name());
