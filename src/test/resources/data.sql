@@ -1,3 +1,21 @@
+INSERT INTO merchant (
+    username,
+    password,
+    address,
+    name,
+    uri,
+    secret_key,
+    success_url
+) VALUES (
+    'user1',
+    'password',
+    '0x1111111111111111111111111111111111111111',
+    'Merchant A',
+    'https://www.google.com',
+    '9XSRJ+kNQNsRb48eOwrHfd+gWp3zZxKT7/3RNwup3EI=',
+    'https://www.google.com/success'
+);
+
 INSERT INTO invoices (
     id, hash_id, merchant_address, token_address, amount,
     app_name, app_version, chain_id,
@@ -72,22 +90,4 @@ INSERT INTO invoices (
     1761300000,                                       -- unix deadline
     'CONFIRMED',
     'user1'
-);
-
-INSERT INTO merchant (
-    username,
-    password,
-    address,
-    name,
-    uri,
-    secret_key,
-    success_url
-) VALUES (
-    'user1',
-    'password',
-    '0x1111111111111111111111111111111111111111',
-    'Merchant A',
-    'https://www.google.com',
-    '9XSRJ+kNQNsRb48eOwrHfd+gWp3zZxKT7/3RNwup3EI=',
-    'https://www.google.com/success'
 );
