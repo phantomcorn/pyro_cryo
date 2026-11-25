@@ -1,5 +1,6 @@
 package com.example.pyro_cryo.config.filter;
 
+import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.service.JwtService;
 import com.example.pyro_cryo.service.MerchantService;
 import com.example.pyro_cryo.utils.CookieUtils;
@@ -48,16 +49,16 @@ public class JwtFilter extends OncePerRequestFilter{
         if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             //Get user details from database
-            UserDetails userDetails = context.getBean(MerchantService.class).loadUserByUsername(user);
+            Merchant merchant = (Merchant) context.getBean(MerchantService.class).loadUserByUsername(user);
         /*
             Since we are injecting this filter before a UserPasswordAuthenticationFilter
             We are essentially creating a new UserPasswordAuthenticationToken everytime for validation from the
             UserPasswordAuthenticationFilter
         */
-            if (jwtService.validateToken(accessToken, userDetails)) {
+            if (jwtService.validateToken(accessToken, merchant)) {
                 //Create new auth token
                 System.out.println("Jwt Filter: Success");
-                setCredentials(request, userDetails);
+                setCredentials(request, merchant);
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -71,7 +72,7 @@ public class JwtFilter extends OncePerRequestFilter{
         }
 
         if (user != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = context.getBean(MerchantService.class).loadUserByUsername(user);
+            Merchant userDetails = (Merchant) context.getBean(MerchantService.class).loadUserByUsername(user);
 
             //Gen new access token => this will be used the next call
             String newAccessToken = jwtService.createToken(userDetails.getUsername(), JwtService.ACCESS_TOKEN_TTL);
@@ -91,10 +92,10 @@ public class JwtFilter extends OncePerRequestFilter{
         filterChain.doFilter(request, response);
     }
 
-    private void setCredentials(HttpServletRequest request, UserDetails userDetails) {
+    private void setCredentials(HttpServletRequest request, Merchant merchant) {
 
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                userDetails,
+                merchant,
                 null,
                 List.of(GRANTED_ROLE)
         );

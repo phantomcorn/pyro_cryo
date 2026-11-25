@@ -1,6 +1,7 @@
 package com.example.pyro_cryo.config.filter;
 
 import com.example.pyro_cryo.dto.ApiKeyDto;
+import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.service.ApiKeyService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -57,10 +58,10 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
     }
 
-    private void setCredentials(HttpServletRequest request, UserDetails userDetails) {
+    private void setCredentials(HttpServletRequest request, Merchant merchant) {
 
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                userDetails,
+                merchant,
                 null,
                 List.of(GRANTED_ROLE)
         );
