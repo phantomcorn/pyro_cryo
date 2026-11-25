@@ -48,10 +48,16 @@
                 const signature = [[${voucher}]]
 
 
-                const provider = new ethers.BrowserProvider(window.ethereum)
+                // Pay with the wallet the buyer chose in wallet.js (MetaMask, Phantom, ...), not whichever owns window.ethereum.
+                const eth = window.pyroWallet?.provider
+                if (!eth) {
+                    alert("Connect a wallet first.")
+                    return
+                }
+                const provider = new ethers.BrowserProvider(eth)
                 const wantChainId = BigInt(domain.chainId)
                 if ((await provider.getNetwork()).chainId !== wantChainId) {
-                    await window.ethereum.request({
+                    await eth.request({
                         method: 'wallet_switchEthereumChain',
                         params: [{ chainId: '0x' + wantChainId.toString(16) }],
                     })

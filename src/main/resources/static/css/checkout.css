@@ -106,3 +106,8 @@ details.tech .details { margin-top: 12px; }
   #pay-button { background: ButtonFace; color: ButtonText; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* Wallet picker (shown when more than one wallet is installed) */
+#walletPicker { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.wallet-option { display: flex; align-items: center; gap: 10px; justify-content: flex-start; }
+.wallet-option img { width: 24px; height: 24px; border-radius: 6px; }
