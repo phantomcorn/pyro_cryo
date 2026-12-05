@@ -7,7 +7,7 @@ const { ethers } = connection;
 const upgradesApi = await upgrades(hre, connection);
 
 const PROXY_ADDRESS = params.contracts.proxy
-const UPGRADE_CONTRACT = "PaymentRailV2"
+const UPGRADE_CONTRACT = "PaymentRailV3"
 
 const newImplFactory = await ethers.getContractFactory(UPGRADE_CONTRACT);
 const before  = await upgradesApi.erc1967.getImplementationAddress(PROXY_ADDRESS);
@@ -18,10 +18,10 @@ if (newImpl.toLowerCase() === before.toLowerCase()) {
   process.exit(0);
 }
 
-const v2 = await ethers.getContractAt(UPGRADE_CONTRACT, PROXY_ADDRESS);
-const tx = await v2.upgradeToAndCall(newImpl, "0x");
+const v3 = await ethers.getContractAt(UPGRADE_CONTRACT, PROXY_ADDRESS);
+const tx = await v3.upgradeToAndCall(newImpl, "0x");
 await tx.wait(2);
 
 const impl = await upgradesApi.erc1967.getImplementationAddress(PROXY_ADDRESS);
-console.log("Version " + await v2.version())
+console.log("Version " + await v3.version())
 console.log({ proxy: PROXY_ADDRESS, impl, chainId: (await ethers.provider.getNetwork()).chainId})

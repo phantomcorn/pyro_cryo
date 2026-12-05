@@ -45,7 +45,7 @@ public class Web3jClient {
     public static final Long CHAIN_ID = 11155111L;
     public static final String APP_NAME = "PyroCryo";
     public static final String CONTRACT_ADDRESS = "0xD57d025c0A295b29B9dd2209e3BdD67580e92CB7";
-    public static final String APP_VERSION = "2.0.0";
+    public static final String APP_VERSION = "3.0.0";
     public static final String topic0 = Hash.sha3String("PaymentReceived(bytes32)");
 
     private final Deque<BlockDto> processedBlock = new ArrayDeque<>();
