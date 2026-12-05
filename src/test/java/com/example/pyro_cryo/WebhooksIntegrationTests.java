@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class WebhooksIntegrationTest {
+public class WebhooksIntegrationTests {
 
     private static final String MERCHANT_USERNAME = "user1"; // seeded by src/test/resources/data.sql
     private static final int AWAIT_SECONDS = 5;
