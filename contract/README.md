@@ -21,24 +21,27 @@ We use hardhat scripts instead of ignition modules. The reason is because igniti
 
 ## Upgrading
 
-To deploy an upgrade modify the variable:
-```js
-// /scripts/upgrade.ts
-...
-const UPGRADE_CONTRACT = "name of your upgraded contract"
-...
-```
-
-An upgradable contract should also override the `version()` function for sanity check.
-
-Once that's done, run 
-```
-make upgrade
-```
-A successful upgrade should print the version number you override.
-# Upgrading contracts
-
-An upgrading contracts should always follow the same interface as `/contracts/PaymentRail.sol`. Any variables declaration in the upgrading contracts should also have the same variable declaration as the founding implementation contract. NEVER reorder your variables. Treat the declaration block as a simple copy-paste. A way to keep this simpler is to use inheritance When inheriting, only declare NEW variables never the old one.
+1. Write the new version in `contracts/`.
+   - Extend the previous one (`PaymentRailV3 is PaymentRailV2`). Any function you want to change must be `virtual override` in the previous version.
+   - Add `/// @custom:oz-upgrades-from contracts/<Previous>.sol:<Previous>` above the contract.
+   - Never reorder or remove storage variables. Only add new ones.
+   - Override `version()` with a new number.
+2. Run `npx hardhat test` until it passes.
+3. Set the contract name in `scripts/upgrade.ts`:
+   ```js
+   const UPGRADE_CONTRACT = "PaymentRailV3"
+   ```
+4. Use the proxy **owner's** key (see Getting started) and make sure it has Sepolia ETH.
+5. Run:
+   ```
+   make upgrade
+   ```
+   A successful upgrade prints the new `version()`.
+6. Copy the printed implementation address into `impl` in `scripts/parameters.ts`.
+7. If the EIP-712 domain or the `pay` ABI changed, release these together with the upgrade:
+   - Backend: `APP_VERSION` in `Web3jClient.java` must equal the contract's `VERSION`.
+   - Frontend: `templates/index.html` must import the new ABI and call `pay` by full signature, e.g. `pay((bytes32,address,uint256,address,uint256),bytes)`. `pay` is overloaded, so ethers v6 cannot pick it otherwise.
+   - Build: run `npx hardhat compile` before building the Java app. `build.gradle` copies the ABI from `contract/artifacts`.
 
 # FAQ
 
