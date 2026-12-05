@@ -123,6 +123,17 @@ describe("PaymentRail", function () {
     expect(await v1.getAddress()).equals(await v2.getAddress())
   })
 
+  it("Upgrading from V2 to V3 retains the address and the signer", async function() {
+    const v2Factory = await ethers.getContractFactory("PaymentRailV2");
+    const v2 = await upgradesApi.deployProxy(v2Factory, [signer.address], {kind: 'uups'})
+
+    const v3Factory = await ethers.getContractFactory("PaymentRailV3");
+    const v3 = await upgradesApi.upgradeProxy(v2, v3Factory)
+
+    expect(await v3.getAddress()).equals(await v2.getAddress())
+    expect(await v3.signer()).equals(signer.address)
+  })
+
   it("Owner of PaymentRail is deployer", async function() {
     expect(await gateway.owner()).equals(owner.address);
     expect(await gateway.owner()).is.not.equals(buyer.address)
@@ -284,6 +295,16 @@ describe("PaymentRail", function () {
     await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
 
+  it("Cannot validate a signature signed for a different blockchain network", async function() {
+    const {types, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
+    const signatureForOtherNetwork = await signer.signTypedData({...domain, chainId: FAKE_NETWORK}, types, value)
+    await expect(approveAndPay(token, buyer, gateway, value, signatureForOtherNetwork)).to.be.revertedWith("Invalid signature")
+  })
+
+  it("Cannot validate a signature signed for a different verifying contract", async function() {
+    const {types, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
+    const signatureForOtherContract = await signer.signTypedData({...domain, verifyingContract: await token.getAddress()}, types, value)
+    await expect(approveAndPay(token, buyer, gateway, value, signatureForOtherContract)).to.be.revertedWith("Invalid signature")
   })
 
   
