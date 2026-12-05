@@ -20,7 +20,6 @@ import org.web3j.protocol.Web3j;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,9 +38,6 @@ public class InvoiceService {
 
     @Autowired
     EventMessageRepository eventMessageRepository;
-
-    @Autowired
-    Clock clock;
 
     @Value("${checkout-base-url}")
     private String CHECKOUT_BASE_URL;
@@ -87,8 +83,8 @@ public class InvoiceService {
     }
 
     @Transactional
-    public boolean expireInvoice() {
-        List<Invoice> lockedInvoices = invoiceRepository.lockByExpirationAndNotPaid(BigInteger.valueOf(clock.millis() * 1000), Status.NOT_PAID);
+    public boolean expireInvoice(BigInteger now) {
+        List<Invoice> lockedInvoices = invoiceRepository.lockByExpirationAndNotPaid(now, Status.NOT_PAID);
         if (lockedInvoices.isEmpty()) {
             return false;
         }

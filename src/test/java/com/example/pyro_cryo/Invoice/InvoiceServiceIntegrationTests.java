@@ -7,21 +7,29 @@ import com.example.pyro_cryo.entity.Merchant;
 import com.example.pyro_cryo.entity.Status;
 import com.example.pyro_cryo.repository.InvoiceRepository;
 import com.example.pyro_cryo.service.InvoiceService;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
+
+import org.web3j.protocol.Web3j;
+import org.web3j.protocol.core.DefaultBlockParameterName;
+import org.web3j.protocol.core.Request;
+import org.web3j.protocol.core.methods.response.EthBlock;
+import org.web3j.utils.Numeric;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import java.time.Clock;
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -34,8 +42,10 @@ public class InvoiceServiceIntegrationTests {
     @Autowired
     InvoiceService invoiceService;
 
-    @Autowired
-    Clock testClock;
+    @MockitoSpyBean
+    Web3j web3j;
+
+    static final long CHAIN_NOW = 1_700_000_000L;
 
     Merchant merchant = Merchant.builder()
             .username("user1")
@@ -56,9 +66,20 @@ public class InvoiceServiceIntegrationTests {
         invoice.setStatus(status);
     }
 
-    @AfterEach
-    public void resetTime() {
-        ReflectionTestUtils.setField(invoiceService, "clock", testClock);
+    @BeforeEach
+    public void chainStartsAtKnownTime() throws IOException {
+        mockBlockTimestamp(CHAIN_NOW);
+    }
+
+    private void mockBlockTimestamp(long seconds) throws IOException {
+        EthBlock.Block block = new EthBlock.Block();
+        block.setTimestamp(Numeric.encodeQuantity(BigInteger.valueOf(seconds)));
+        EthBlock ethBlock = new EthBlock();
+        ethBlock.setResult(block);
+
+        Request request = mock(Request.class);
+        when(request.send()).thenReturn(ethBlock);
+        doReturn(request).when(web3j).ethGetBlockByNumber(DefaultBlockParameterName.LATEST, false);
     }
 
     @Test
@@ -268,7 +289,7 @@ public class InvoiceServiceIntegrationTests {
     }
 
     @Test
-    public void invoiceExpiredAfter5Minutes() throws IOException {
+    public void invoiceExpiresOnlyAfterItsDeadline() throws IOException {
         PayRequestDto payRequestDto = PayRequestDto.builder()
                 .amount(BigInteger.ONE)
                 .merchantAddress("00000000000000000000")
@@ -277,10 +298,13 @@ public class InvoiceServiceIntegrationTests {
                 .build();
 
         InvoiceDto dto = invoiceService.createInvoice(payRequestDto).newInvoice();
+        long deadline = invoiceRepository.findByHashId(dto.hashId()).get().getSignatureExpiresAt().longValueExact();
+        Assertions.assertTrue(deadline > CHAIN_NOW);
+
+        Assertions.assertFalse(invoiceService.expireInvoice(BigInteger.valueOf(deadline)));
         Assertions.assertEquals(Status.NOT_PAID, invoiceService.getInvoiceDetails(dto.hashId()).get().status());
 
-        ReflectionTestUtils.setField(invoiceService, "clock", Clock.offset(testClock, Duration.ofSeconds(301)));
-        invoiceService.expireInvoice();
+        Assertions.assertTrue(invoiceService.expireInvoice(BigInteger.valueOf(deadline + 1)));
         Assertions.assertEquals(Status.EXPIRED, invoiceService.getInvoiceDetails(dto.hashId()).get().status());
     }
 }
