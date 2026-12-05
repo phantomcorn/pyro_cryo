@@ -11,7 +11,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 public class ExecutorConfig {
 
     @Bean(destroyMethod = "shutdown")
-    public ThreadPoolTaskExecutor initThreadPool(@Value("${webhook.worker_count}") int noOfWorker) {
+    public ThreadPoolTaskExecutor initThreadPool(@Value("${webhook.workers.count}") int noOfWorker) {
         ThreadPoolTaskExecutor ex = new ThreadPoolTaskExecutor();
         ex.setCorePoolSize(noOfWorker);
         ex.setMaxPoolSize(noOfWorker);                     // core = max → fixed size
