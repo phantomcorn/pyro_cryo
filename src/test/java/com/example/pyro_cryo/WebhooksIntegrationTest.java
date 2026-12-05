@@ -14,10 +14,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
@@ -49,7 +46,6 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public class WebhooksIntegrationTest {
 
     private static final String MERCHANT_USERNAME = "user1"; // seeded by src/test/resources/data.sql
@@ -64,10 +60,6 @@ public class WebhooksIntegrationTest {
     @Autowired
     MerchantRepository merchantRepository;
 
-    @Autowired
-    @Qualifier("initThreadPool")
-    ThreadPoolTaskExecutor bootTimeWorkers;
-
     private final List<ExecutorService> executors = new ArrayList<>();
     private HttpClient httpClient;
     private HttpResponse<String> response;
@@ -75,9 +67,6 @@ public class WebhooksIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // silence the workers EventMessageService starts at boot
-        bootTimeWorkers.getThreadPoolExecutor().shutdownNow();
-
         merchant = merchantRepository.findById(MERCHANT_USERNAME).orElseThrow();
 
         httpClient = Mockito.mock(HttpClient.class);
