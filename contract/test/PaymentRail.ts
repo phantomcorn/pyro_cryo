@@ -5,14 +5,14 @@ import type { PaymentRail } from "../types/ethers-contracts/PaymentRail.js";
 import type { MockERC20 } from "../types/ethers-contracts/MockERC20.js";
 import { upgrades } from '@openzeppelin/hardhat-upgrades';
 import hre from "hardhat";
-import type { PaymentRailV2 } from "../types/ethers-contracts/PaymentRailV2.js";
+import type { PaymentRailV3 } from "../types/ethers-contracts/PaymentRailV3.js";
 const connection = await hre.network.create();
 const { ethers, networkHelpers } = connection;
 const upgradesApi = await upgrades(hre, connection);
 
+const PAY = "pay((bytes32,address,uint256,address,uint256),bytes)"
 const TRUSTED_SIGNER_ADDR = "0x0123456789023456789001234567890234567890"
 const UNTRUSTED_SIGNER_ADDR = "0x9876543210987654321098765432109876543210"
-const REAL_NETWORK = 1
 const FAKE_NETWORK = 11155111
 const TRANSFER_AMOUNT = 30;
 const INVOICE_ID = "32"
@@ -51,9 +51,9 @@ async function serverCreateInvoice(
   }
 
   const domain = {
-    name: "app",
-    version: "1",
-    chainId: REAL_NETWORK,
+    name: "PyroCryo",
+    version: await gateway.version(),
+    chainId: (await ethers.provider.getNetwork()).chainId,
     verifyingContract: await gateway.getAddress(),
   }
   const value = {
@@ -71,20 +71,18 @@ async function approveAndPay(
   token: MockERC20, 
   buyer: HardhatEthersSigner,
   gateway: PaymentRail,
-  domain: Record<string, any>, 
   value: Record<string, any>,
   signature: string
 ) {
   await token.connect(buyer).approve(await gateway.getAddress(), value.amount) //if current time is t then this gets mined at block t=n+1
-  await gateway.connect(buyer).pay( //similarly, pay mined at t + 2
+  await gateway.connect(buyer).getFunction(PAY)( //similarly, pay mined at t + 2
     value,
-    domain,
     signature)
 }
 
 describe("PaymentRail", function () {
 
-  let gateway: PaymentRailV2
+  let gateway: PaymentRailV3
   let token: MockERC20
   let owner: HardhatEthersSigner
   let signer: HardhatEthersSigner
@@ -94,7 +92,7 @@ describe("PaymentRail", function () {
   beforeEach(async () => {
     [owner, buyer, merchant, signer] = await ethers.getSigners()
 
-    const gatewayFactory = await ethers.getContractFactory("PaymentRailV2");
+    const gatewayFactory = await ethers.getContractFactory("PaymentRailV3");
     gateway = await upgradesApi.deployProxy(gatewayFactory, [signer.address], {kind: "uups"})
     token = await ethers.deployContract("MockERC20");
     await token.mint(buyer.address, TRANSFER_AMOUNT);
@@ -120,7 +118,7 @@ describe("PaymentRail", function () {
     const v2Impl = await gatewayFactoryV2.deploy()
     const v2 = await upgradesApi.upgradeProxy(v1 , gatewayFactoryV2)
 
-    expect(await gateway.version()).equals("2.0.0")
+    expect(await v2.version()).equals("2.0.0")
     expect(await v1Impl.getAddress()).not.equals(await v2Impl.getAddress())
     expect(await v1.getAddress()).equals(await v2.getAddress())
   })
@@ -147,7 +145,7 @@ describe("PaymentRail", function () {
     expect(await token.balanceOf(merchant.address)).equals(0);
     expect(await token.balanceOf(buyer.address)).equals(TRANSFER_AMOUNT);
 
-    await approveAndPay(token, buyer, gateway, domain, value, signature)
+    await approveAndPay(token, buyer, gateway, value, signature)
 
     expect(await token.balanceOf(merchant.address)).equals(TRANSFER_AMOUNT);
     expect(await token.balanceOf(buyer.address)).equals(0);
@@ -157,7 +155,7 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
 
     expect(await token.balanceOf(await gateway.getAddress())).equals(0)
-    await approveAndPay(token, buyer, gateway, domain, value, signature)
+    await approveAndPay(token, buyer, gateway, value, signature)
     expect(await token.balanceOf(await gateway.getAddress())).equals(0)
   })
   
@@ -166,12 +164,12 @@ describe("PaymentRail", function () {
 
     expect(await token.balanceOf(await merchant.getAddress())).equals(0)
     
-    await approveAndPay(token, buyer, gateway, domain, value, signature)
+    await approveAndPay(token, buyer, gateway, value, signature)
     expect(await token.balanceOf(await merchant.getAddress())).equals(TRANSFER_AMOUNT / 2)
     
     const {signature: newSignature, value: newValue, domain: newDomain} = await serverCreateInvoice(INVOICE_ID + 1, TRANSFER_AMOUNT / 2, signer, token, merchant, gateway)
   
-    await approveAndPay(token, buyer, gateway, newDomain, newValue, newSignature)
+    await approveAndPay(token, buyer, gateway, newValue, newSignature)
     expect(await token.balanceOf(await merchant.getAddress())).equals(TRANSFER_AMOUNT)
   })
 
@@ -179,10 +177,8 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     await token.connect(buyer).approve(await gateway.getAddress(), value.amount)
     await expect(await gateway
-      .connect(buyer)
-      .pay(
+      .connect(buyer).getFunction(PAY)(
         value,
-        domain,
         signature)
       ).to.emit(gateway, "PaymentReceived").withArgs(value.id)
   })
@@ -191,16 +187,16 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     
     await networkHelpers.time.increase(value.deadline + 1) //expires signature
-    await expect(approveAndPay(token, buyer, gateway, domain, value, signature)).to.revertedWith("Signature expired")
+    await expect(approveAndPay(token, buyer, gateway, value, signature)).to.revertedWith("Signature expired")
   })
 
   it("User cannot pay twice on the same invoice", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT/2, signer, token, merchant, gateway)
 
     expect(await token.balanceOf(await merchant.getAddress())).equals(0)
-    await approveAndPay(token, buyer, gateway, domain, value, signature)
+    await approveAndPay(token, buyer, gateway, value, signature)
     expect(await token.balanceOf(await merchant.getAddress())).equals(TRANSFER_AMOUNT/2)
-    await expect(approveAndPay(token, buyer, gateway, domain, value, signature)).to.be.revertedWith("Invoice already paid")
+    await expect(approveAndPay(token, buyer, gateway, value, signature)).to.be.revertedWith("Invoice already paid")
   })
 
   it("Payment at exactly the deadline succeeds", async function() {
@@ -211,9 +207,8 @@ describe("PaymentRail", function () {
 
     await token.connect(buyer).approve(await gateway.getAddress(), value.amount) //if current time is t then this gets mined at block t=n+1
     await networkHelpers.time.setNextBlockTimestamp(value.deadline)
-    await gateway.connect(buyer).pay( //block gets mined at t=value.deadline -> exactly at deadline
+    await gateway.connect(buyer).getFunction(PAY)( //block gets mined at t=value.deadline -> exactly at deadline
       value,
-      domain,
       signature
     )
     expect(await networkHelpers.time.latest()).equals(value.deadline) //Current block e.g block that pay lives in is exactly at deadline
@@ -226,9 +221,8 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     
     await token.connect(buyer).approve(await gateway.getAddress(), value.amount - 1)
-    await expect(gateway.connect(buyer).pay(
+    await expect(gateway.connect(buyer).getFunction(PAY)(
       value,
-      domain,
       signature)).to.be.revertedWithCustomError(token, "ERC20InsufficientAllowance")
   })
 
@@ -236,9 +230,8 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT + 1, signer, token, merchant, gateway)
     expect(await token.balanceOf(buyer.address)).equals(TRANSFER_AMOUNT)
     await token.connect(buyer).approve(await gateway.getAddress(), TRANSFER_AMOUNT + 1)
-    await expect(gateway.connect(buyer).pay(
+    await expect(gateway.connect(buyer).getFunction(PAY)(
       value,
-      domain,
       signature)).to.be.revertedWithCustomError(token,"ERC20InsufficientBalance")
     })
 
@@ -250,26 +243,26 @@ describe("PaymentRail", function () {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const tamperedValue = {...value, id: encodeBytes32String(TAMPERED_INVOICE_ID)}
 
-    await expect(approveAndPay(token, buyer, gateway, domain, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
   
   it("Tamper with tokenAddr invalidates signature", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const tamperedValue = {...value, tokenAddr: TAMPERED_TOKEN_ADDR}
 
-    await expect(approveAndPay(token, buyer, gateway, domain, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
   it("Tamper with amount invalidates signature", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const tamperedValue = {...value, amount: TAMPERED_AMOUNT}
 
-    await expect(approveAndPay(token, buyer, gateway, domain, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
   it("Tamper with merchantAddr invalidates signature", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const tamperedValue = {...value, merchantAddr: TAMPERD_MERCHANT_ADDR}
 
-    await expect(approveAndPay(token, buyer, gateway, domain, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
 
   it("Tamper with deadline (increase) invalidates signature", async function() {
@@ -278,7 +271,7 @@ describe("PaymentRail", function () {
     //tampered deadline = t + 300 + 699 = t + 999
     const tamperedValue = {...value, deadline: value.deadline + 699} 
     await token.connect(buyer).approve(await gateway.getAddress(), value.amount) //t + 997
-    await expect(gateway.connect(buyer).pay(tamperedValue, domain, signature)).to.be.revertedWith("Invalid signature") //t = TAMPERED_DEADLINE - 2
+    await expect(gateway.connect(buyer).getFunction(PAY)(tamperedValue, signature)).to.be.revertedWith("Invalid signature") //t = TAMPERED_DEADLINE - 2
   })
 
   it("Tamper with deadline (decrease) invalidates signature", async function() {
@@ -288,32 +281,36 @@ describe("PaymentRail", function () {
     const tamperedValue = {...value, deadline: value.deadline - 301}
 
     expect(await networkHelpers.time.latest()).greaterThan(tamperedValue.deadline) //expired signature
-    await expect(approveAndPay(token, buyer, gateway, domain, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, tamperedValue, signature)).to.be.revertedWith("Invalid signature")
   })
 
-  it("Cannot validate a signature on a different blockchain network", async function() {
+  })
+
+  
+  it("Legacy pay that takes a caller supplied domain is disabled", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
-    const tamperedDomain= {...domain, chainId: FAKE_NETWORK}
-    await expect(approveAndPay(token, buyer, gateway, tamperedDomain, value, signature)).to.be.revertedWith("Invalid signature")
+    await token.connect(buyer).approve(await gateway.getAddress(), value.amount)
+    const legacyPay = gateway.connect(buyer).getFunction("pay((bytes32,address,uint256,address,uint256),(string,string,uint256,address),bytes)")
+    await expect(legacyPay(value, domain, signature)).to.be.revertedWith("Domain is derived on-chain")
   })
 
   it("Malformed signature reverts", async function() {
     const {signature, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const malformedSig = `${signature}00`
-    await expect(approveAndPay(token, buyer, gateway, domain, value, malformedSig)).to.be.revertedWith("Invalid signature length")
+    await expect(approveAndPay(token, buyer, gateway, value, malformedSig)).to.be.revertedWith("Invalid signature length")
   })
 
   it("Valid signature from another invoice cannot be used to pay for another invoice", async function() {
     const invoice1 = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const invoice2 = await serverCreateInvoice(INVOICE_ID + 1, TRANSFER_AMOUNT, owner, token, merchant, gateway)
 
-    await expect(approveAndPay(token, buyer, gateway, invoice1.domain, invoice1.value, invoice2.signature)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, invoice1.value, invoice2.signature)).to.be.revertedWith("Invalid signature")
   })
 
   it("A valid signature signed by someone else cannot be used to pay", async function() {
     const {types, value, domain} = await serverCreateInvoice(INVOICE_ID, TRANSFER_AMOUNT, signer, token, merchant, gateway)
     const signatureSignedBySomeoneElse = await buyer.signTypedData(domain, types, value)
-    await expect(approveAndPay(token, buyer, gateway, domain, value, signatureSignedBySomeoneElse)).to.be.revertedWith("Invalid signature")
+    await expect(approveAndPay(token, buyer, gateway, value, signatureSignedBySomeoneElse)).to.be.revertedWith("Invalid signature")
   })
 
 });
