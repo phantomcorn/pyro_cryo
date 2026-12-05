@@ -5,7 +5,7 @@ INSERT INTO merchant (
     name,
     uri,
     secret_key,
-    success_url
+    return_url
 ) VALUES (
     'user1',
     'password',

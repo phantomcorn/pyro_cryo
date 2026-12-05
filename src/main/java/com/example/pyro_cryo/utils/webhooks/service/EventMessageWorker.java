@@ -102,7 +102,7 @@ public class EventMessageWorker implements Runnable {
         body.put("invoiceId", invoiceId);
         body.put("status", status.name());
         if (status.equals(InvoiceEventStatus.PAID)) {
-            body.put("success_url", merchantDto.successUrl().replace("{invoiceId}", invoiceId));
+            body.put("return_url", merchantDto.returnUrl().replace("{invoiceId}", invoiceId));
         }
 
         Map<String, Object> jsonPayload = body.getMap();

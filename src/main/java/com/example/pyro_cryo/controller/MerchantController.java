@@ -30,7 +30,7 @@ public class MerchantController {
                 .name(merchantCreateRequest.getName())
                 .merchantAddress(merchantCreateRequest.getMerchantAddress())
                 .uri(merchantCreateRequest.getUri())
-                .successUrl(merchantCreateRequest.getSuccessUrl())
+                .returnUrl(merchantCreateRequest.getReturnUrl())
                 .build();
 
         MerchantDto merchantDto = merchantService.create(merchantCreateDto);

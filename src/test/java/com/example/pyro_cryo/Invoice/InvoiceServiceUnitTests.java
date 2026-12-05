@@ -57,7 +57,7 @@ public class InvoiceServiceUnitTests {
             .name("Merchant A")
             .uri("https://www.google.com")
             .secretKey("9XSRJ+kNQNsRb48eOwrHfd+gWp3zZxKT7/3RNwup3EI=")
-            .successUrl("https://www.google.com/success")
+            .returnUrl("https://www.google.com/success")
             .build();
 
     public InvoiceServiceUnitTests() {

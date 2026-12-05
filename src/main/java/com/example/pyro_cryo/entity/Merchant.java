@@ -39,11 +39,11 @@ public class Merchant implements UserDetails {
     @Column(name = "secret_key")
     private String secretKey; //signing webhooks
 
-    @Column(name = "success_url")
-    private String successUrl;
+    @Column(name = "return_url")
+    private String returnUrl;
 
     public MerchantDto toDto() {
-        return new MerchantDto(username, password, address, name, uri, secretKey, successUrl);
+        return new MerchantDto(username, password, address, name, uri, secretKey, returnUrl);
     }
 
     @Override

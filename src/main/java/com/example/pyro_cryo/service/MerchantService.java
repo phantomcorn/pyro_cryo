@@ -46,7 +46,7 @@ public class MerchantService implements UserDetailsService {
                 merchantCreateDto.getName(),
                 merchantCreateDto.getUri(),
                 key,
-                merchantCreateDto.getSuccessUrl()
+                merchantCreateDto.getReturnUrl()
         );
 
         return merchantRepository.save(merchant).toDto();
