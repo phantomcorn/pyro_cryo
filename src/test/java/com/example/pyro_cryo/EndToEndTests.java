@@ -1,23 +1,28 @@
 package com.example.pyro_cryo;
 
+import com.example.pyro_cryo.config.filter.JwtFilter;
 import com.example.pyro_cryo.dto.request.MerchantCreateRequest;
 import com.example.pyro_cryo.dto.request.PayRequest;
 import com.example.pyro_cryo.repository.MerchantRepository;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigInteger;
+import java.util.List;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,6 +42,18 @@ public class EndToEndTests {
     @Autowired
     MerchantRepository merchantRepository;
 
+    Authentication authUser;
+
+    @BeforeEach
+    public void getAuthUser() {
+        authUser = new UsernamePasswordAuthenticationToken(
+                merchantRepository.findByUsername("user1"),                                          // principal: your Merchant (it implements UserDetails)
+                null,                                              // credentials: not needed once authenticated
+                List.of(JwtFilter.GRANTED_ROLE)  // authorities the endpoint requires
+        );
+    }
+
+
     @Test
     public void generateInvoiceReturnsCheckoutLink() throws Exception {
         PayRequest request = new PayRequest(
@@ -47,7 +64,7 @@ public class EndToEndTests {
 
         mockMvc.perform(
                     post("/api/checkout")
-                            .with(user("user1"))
+                            .with(authentication(authUser))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(request))
                 ).andExpect(
@@ -66,7 +83,6 @@ public class EndToEndTests {
                 "www.google.com",
                 "www.google.com/confirm/{invoiceId}"
         );
-        System.out.println(json.writeValueAsString(request));
         mockMvc.perform(
                     post("/api/merchant/register")
                             .contentType(MediaType.APPLICATION_JSON)
