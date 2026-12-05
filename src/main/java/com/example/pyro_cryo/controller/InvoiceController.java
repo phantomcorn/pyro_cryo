@@ -5,6 +5,7 @@ import com.example.pyro_cryo.dto.PayRequestDto;
 import com.example.pyro_cryo.dto.request.PayRequest;
 import com.example.pyro_cryo.dto.response.PayResponse;
 import com.example.pyro_cryo.entity.Merchant;
+import com.example.pyro_cryo.entity.Status;
 import com.example.pyro_cryo.service.InvoiceService;
 import com.example.pyro_cryo.utils.Web3jClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 @Controller
@@ -68,8 +72,34 @@ public class InvoiceController {
 
             model.addAttribute("voucher", invoiceDto.signature());
             model.addAttribute("deadline", invoiceDto.deadline());
+
+            String returnUrl = returnUrl(invoiceDto);
+            model.addAttribute("returnUrl", returnUrl);
+            model.addAttribute("returnOrigin", origin(returnUrl));
+            model.addAttribute("processed", invoiceDto.status() != Status.NOT_PAID);
         }
 
         return "index.html"; //src/main/resources/templates/index.html (Thymeleaf default path)
+    }
+
+    private String returnUrl(InvoiceDto invoice) {
+        String url = invoice.merchantDto().returnUrl();
+        if (url == null) {
+            return null;
+        }
+        url = url.replace("{invoiceId}", URLEncoder.encode(invoice.hashId(), StandardCharsets.UTF_8));
+        return url.startsWith("https://") || url.startsWith("http://") ? url : null;
+    }
+
+    private String origin(String url) {
+        if (url == null) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(url);
+            return uri.getScheme() + "://" + uri.getAuthority();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }

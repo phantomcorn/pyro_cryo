@@ -31,6 +31,10 @@
               "event Approval(address indexed owner, address indexed spender, uint256 value)"
             ];
 
+            const returnUrl = [[${returnUrl}]]
+            const returnOrigin = [[${returnOrigin}]]
+            const processed = [[${processed}]]
+
             async function pay() {
                 console.log("User ether version: " + ethers.version)
                 const domain = [[${domain}]]
@@ -75,17 +79,41 @@
                 console.log("Approval ok")
 
 
-                const tx = await gatewayContract["pay((bytes32,address,uint256,address,uint256),bytes)"](message, signature)
-                const receipt = await tx.wait()
-                if (receipt.status == 0) {
-                    console.log("Transaction reverted")
+                let receipt
+                try {
+                    const tx = await gatewayContract["pay((bytes32,address,uint256,address,uint256),bytes)"](message, signature)
+                    receipt = await tx.wait()
+                } catch (err) {
+                    console.error(err)
+                    document.getElementById("status").textContent = "Payment failed: " + (err.shortMessage ?? err.message)
+                    return
                 }
 
                 console.log(receipt)
 
-                document.getElementById("status").innerHTML = `PAID ${receipt.blockNumber}`;
-                document.getElementById("pay-button").disabled = true;
+                markSubmitted(`SUBMITTED ${receipt.blockNumber}`)
+                leave()
+            }
 
+            function markSubmitted(text) {
+                document.getElementById("status").textContent = text
+                document.getElementById("pay-button").disabled = true
+            }
+
+            function leave() {
+                if (!returnUrl) {
+                    return
+                }
+                if (window.parent !== window) {
+                    window.parent.postMessage({ type: "pyrocryo:payment-submitted", invoiceId: [[${message.hashId}]], returnUrl }, returnOrigin)
+                } else {
+                    window.location.assign(returnUrl)
+                }
+            }
+
+            if (processed) {
+                markSubmitted("ALREADY SUBMITTED")
+                leave()
             }
             document.getElementById("pay-button").addEventListener("click", pay);
         </script>
