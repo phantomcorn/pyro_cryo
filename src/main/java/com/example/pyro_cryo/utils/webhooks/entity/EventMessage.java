@@ -23,9 +23,6 @@ public class EventMessage {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
-    @Column(name = "username", nullable = false)
-    String username;
-
     @Column(name = "invoice_id", nullable = false)
     String invoiceId;
 
@@ -37,8 +34,8 @@ public class EventMessage {
     @Column(name = "is_sent")
     boolean isSent = false;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "merchant_username", referencedColumnName = "username")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "merchant_username", referencedColumnName = "username", nullable = false)
     Merchant merchant;//which merchant this message goes to
 
     public static InvoiceEventStatus statusToInvoiceEventStatus(Status status) {

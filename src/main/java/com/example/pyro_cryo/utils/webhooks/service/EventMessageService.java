@@ -2,6 +2,7 @@ package com.example.pyro_cryo.utils.webhooks.service;
 
 import com.example.pyro_cryo.utils.webhooks.entity.EventMessage;
 import com.example.pyro_cryo.utils.webhooks.repository.EventMessageRepository;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
@@ -20,20 +21,25 @@ public class EventMessageService {
 
     BlockingQueue<EventMessage> eventOutbox = new LinkedBlockingQueue<>();
 
-    @Autowired
     ThreadPoolTaskExecutor ex;
+    HttpClient httpClient;
 
-    public EventMessageService() {
-        HttpClient httpClient = HttpClient.newBuilder().build();
-        for (int i = 0; i < ex.getCorePoolSize(); i++) {
-            ex.submit(new EventMessageWorker(this, httpClient));
-        }
+    public EventMessageService(ThreadPoolTaskExecutor ex) {
+        this.ex = ex;
+        httpClient = HttpClient.newBuilder().build();
     }
 
     @Transactional
     public void fetchEvents() {
         List<EventMessage> needSend = eventMessageRepository.findByIsSent(false);
         addAll(needSend);
+    }
+
+    @PostConstruct
+    public void spawnWorker() {
+        for (int i = 0; i < ex.getCorePoolSize(); i++) {
+            ex.submit(new EventMessageWorker(this, httpClient));
+        }
     }
 
     public void addAll(List<EventMessage> eventMessages) {
