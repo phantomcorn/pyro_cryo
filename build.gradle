@@ -55,9 +55,9 @@ tasks.named('test') {
 def artifactsDir = "${rootDir}/contract/artifacts/contracts"
 
 tasks.named('processResources') {
-    // served at /abi/PaymentRail.json (for the checkout page JS)
-    from("${artifactsDir}/PaymentRail.sol") {
-        include 'PaymentRail.json'
+    // served at /abi/PaymentRailV3.json (for the checkout page JS)
+    from("${artifactsDir}/PaymentRailV3.sol") {
+        include 'PaymentRailV3.json'
         into 'static/abi'
     }
 }

@@ -12,7 +12,7 @@
         <script th:src="@{/js/wallet.js}" defer></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.17.0/ethers.umd.min.js"></script>
         <script type="module" th:inline="javascript">
-            import abiJson from "./../abi/PaymentRail.json" with { type: "json" };
+            import abiJson from "./../abi/PaymentRailV3.json" with { type: "json" };
 
             console.log("Import ethers module...Success!")
             console.log("Import ABI from contract...Success!")
@@ -75,7 +75,7 @@
                 console.log("Approval ok")
 
 
-                const tx = await gatewayContract.pay(message, domain, signature)
+                const tx = await gatewayContract["pay((bytes32,address,uint256,address,uint256),bytes)"](message, signature)
                 const receipt = await tx.wait()
                 if (receipt.status == 0) {
                     console.log("Transaction reverted")
