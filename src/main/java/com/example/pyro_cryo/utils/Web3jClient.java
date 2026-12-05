@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 @Profile("!test")
 public class Web3jClient {
 
-    private static final BigInteger FIVE_MINUTES = BigInteger.valueOf(500);
+    private static final BigInteger FIVE_MINUTES = BigInteger.valueOf(300);
     public static final Long CHAIN_ID = 11155111L;
     public static final String APP_NAME = "PyroCryo";
     public static final String CONTRACT_ADDRESS = "0xD57d025c0A295b29B9dd2209e3BdD67580e92CB7";
@@ -231,14 +231,15 @@ public class Web3jClient {
     }
 
 
-
+    public static BigInteger getTimestamp(Web3j web3j) throws IOException {
+        return web3j.ethGetBlockByNumber(DefaultBlockParameterName.LATEST, false).send().getBlock().getTimestamp();
+    }
 
 
     public static NewSignatureDto signTypedMesssge(Web3j web3j, Credentials credentials, PayRequestDto dto) throws IOException {
         String jsonMessageString = Files.readString(Paths.get("src/main/resources/static/typedData.json").toAbsolutePath());
         JsonObject jsonObject = new JsonObject(jsonMessageString);
-        BigInteger deadline = web3j.ethGetBlockByNumber(DefaultBlockParameterName.LATEST, false).send().getBlock().getTimestamp()
-                .add(FIVE_MINUTES);
+        BigInteger deadline = getTimestamp(web3j).add(FIVE_MINUTES);
         jsonObject.getJsonObject("message").put("id", dto.getHashId());
         jsonObject.getJsonObject("message").put("tokenAddr", dto.getTokenAddress());
         jsonObject.getJsonObject("message").put("amount", dto.getAmount());
