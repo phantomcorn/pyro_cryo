@@ -1,0 +1,43 @@
+.live { display: block; width: 100%; max-width: 760px; margin: 8px auto; --idle: #bdbdbd; --req: #1c64c4; --ok: #2b8a3e; --bad: #c92a2a; --hook: #d9480f; }
+.live .name { font: 600 17px var(--font); fill: currentColor; }
+.live .alabel { font: 12px var(--font); fill: #8a8a8a; }
+
+.live .arrows line { stroke-width: 3; stroke-linecap: round; }
+.live .arrows polygon { stroke: none; }
+.live .idle line { stroke: var(--idle); } .live .idle polygon { fill: var(--idle); }
+
+/* Lit overlay: bright and glowing, then fades back to idle. */
+.live .lit { color: var(--req); animation: live-fade 1.8s ease-out forwards; filter: drop-shadow(0 0 5px currentColor); }
+.live .lit line { stroke: currentColor; stroke-width: 4.5; } .live .lit polygon { fill: currentColor; }
+.live .tone-ok { color: var(--ok); } .live .tone-bad { color: var(--bad); } .live .tone-hook { color: var(--hook); }
+@keyframes live-fade { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+
+
+/* Tracing a log: involved arrows go dashed purple and move, everything else steps back. */
+.live { --trace: #4F3F7A; }
+.live .lit.held { animation: none; opacity: 1; color: var(--trace); }
+.live .lit.held.tone-bad { color: var(--bad); }
+.live .lit.held line { stroke-dasharray: 6 3; animation: live-dash .65s linear infinite; }
+@keyframes live-dash { to { stroke-dashoffset: -9; } }
+.live .wire, .live .alabel, .live .node, .live .name { transition: opacity .2s ease, transform .2s ease; }
+.live.tracing .wire:not(.on), .live.tracing .alabel:not(.on) { opacity: .3; }
+.live.tracing .node:not(.on), .live.tracing .name:not(.on) { opacity: .55; }
+.live .alabel.on { fill: var(--trace); font-weight: 800; }
+.live .node.on { transform: translateY(-3px); }
+.live .name.on { fill: var(--trace); }
+@media (prefers-reduced-motion: reduce) { .live .lit.held line { animation: none; } .live .node.on { transform: none; } }
+
+/* Node icons (neo-brutalist, theme palette): ink outlines, white paper, violet accent. */
+.live .icon { --ic-ink: #26352E; --ic-accent: #4F3F7A; --ic-paper: #fff; }
+.live .icon .ic-ink { fill: var(--ic-ink); stroke: var(--ic-ink); stroke-width: 14; stroke-linejoin: round; }
+.live .icon .ic-paper { fill: var(--ic-paper); stroke: var(--ic-ink); stroke-width: 14; stroke-linejoin: round; }
+.live .icon .ic-accent { fill: var(--ic-accent); stroke: var(--ic-ink); stroke-width: 14; stroke-linejoin: round; }
+.live .icon .ic-line { fill: none; stroke: var(--ic-ink); stroke-width: 14; stroke-linecap: round; }
+.live .icon .ic-door { fill: var(--ic-ink); stroke: var(--ic-ink); stroke-width: 14; stroke-linejoin: round; }
+.live .icon .ic-hair { fill: var(--ic-ink); stroke: none; }
+.live .icon .ic-fill-ink { fill: var(--ic-ink); stroke: none; }
+.live .icon .ic-fill-paper { fill: var(--ic-paper); stroke: none; }
+.live .icon .ic-dollar { font: 800 44px var(--font); fill: var(--ic-ink); stroke: none; }
+.live .icon.on { transform: translateY(-9px); transition: transform .2s ease; --ic-paper: #E6E2F1; --ic-accent: #7C6BAE; }
+.live .icon:not(.on) { transition: opacity .2s ease, transform .2s ease; }
+.live.tracing .icon:not(.on) { opacity: .55; }
