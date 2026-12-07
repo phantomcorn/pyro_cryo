@@ -1,13 +1,68 @@
 services:
   postgres:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_DB: pyro_cryo
       POSTGRES_USER: crypto
-      POSTGRES_PASSWORD: crypto
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crypto}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crypto -d pyro_cryo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pyro_cryo
+      SPRING_DATASOURCE_USERNAME: crypto
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-crypto}
+      APP_SCHEDULING_ENABLED: "true"
+      WEBHOOK_WORKERS_COUNT: ${WEBHOOK_WORKERS_COUNT:-1}
+      RPC_ENDPOINT_URL: ${RPC_ENDPOINT_URL:?set RPC_ENDPOINT_URL in .env}
+      SEPOLIA_PRIVATE_KEY: ${SEPOLIA_PRIVATE_KEY:?set SEPOLIA_PRIVATE_KEY in .env}
+      CHECKOUT_BASE_URL: ${CHECKOUT_BASE_URL:?set CHECKOUT_BASE_URL in .env}
+    ports:
+      - "8080:8080"
+
+  merchant:
+    build:
+      context: ./demo
+      dockerfile: merchant.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      MERCHANT_PORT: "4000"
+      PYRO_URL: http://app:8080
+      WEBHOOK_URL: http://merchant:4000/webhook
+      RETURN_URL: ${PUBLIC_WEB_URL:?set PUBLIC_WEB_URL in .env}/order/{invoiceId}
+      MERCHANT_ADDRESS: ${MERCHANT_ADDRESS:-}
+      TOKEN_ADDRESS: ${TOKEN_ADDRESS:-}
+      PYRO_API_KEY: ${PYRO_API_KEY:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+
+  web:
+    build:
+      context: ./demo
+      dockerfile: web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - merchant
+    ports:
+      - "80:80"
+
 volumes:
   pgdata:

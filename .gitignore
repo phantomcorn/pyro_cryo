@@ -36,3 +36,5 @@ out/
 .project
 .classpath
 .settings/
+### Local env ###
+.env

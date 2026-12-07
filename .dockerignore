@@ -1,0 +1,14 @@
+.git
+.gradle
+.idea
+build
+bin
+docs
+asset
+demo
+contract/node_modules
+contract/artifacts
+contract/cache
+src/main/resources/application-local.yaml
+.env
+*.excalidraw
