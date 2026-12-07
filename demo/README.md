@@ -1,6 +1,6 @@
 # pyro_cryo demo
 
-Two views of one checkout flow against a running [pyro_cryo](../pyro_cryo) server.
+Two views of one checkout flow against a running [pyro_cryo](..) server (the repository root).
 
 - **Shop (user tab)**: the buyer. Click *Checkout* → browser → merchant server → pyro_cryo → redirect to pyro_cryo's hosted checkout page. Once the pay transaction is submitted, the hosted page sends the buyer back to the merchant's return URL: embedded, it posts `{type: "pyrocryo:payment-submitted", invoiceId, returnUrl}` to the parent window, which checks the message origin and opens the shop's order page; standalone, it redirects the whole page there.
 - **Order page (`/order/{invoiceId}`)**: the merchant's confirmation page. It polls the merchant server's own order state (`GET /merchant/api/orders/{invoiceId}`) and shows "payment pending" until a signed webhook marks the order PAID. Arriving there is never treated as proof of payment, and the page never asks pyro_cryo for status.
@@ -15,9 +15,10 @@ browser ──/merchant/api/checkout──▶ merchant server (:4000) ──X-AP
 
 ## Run
 
-Start pyro_cryo (Postgres via `docker compose up`, Spring app with the `local` profile), then:
+Start pyro_cryo from the repository root (Postgres via `docker compose up`, Spring app with the `local` profile), then:
 
 ```bash
+cd demo
 npm install
 npm run dev        # merchant server on :4000 + Vite UI on :5173
 ```
