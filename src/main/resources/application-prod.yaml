@@ -1,0 +1,7 @@
+app:
+  scheduling:
+    enabled: true
+webhook:
+  workers:
+    enabled: true
+    count: 1
