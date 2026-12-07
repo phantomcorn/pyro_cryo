@@ -1,0 +1,22 @@
+/* Bottom sheet styled as a folder: the handle is its tab. */
+.sheet { --folder: #B3A6DB; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; flex-direction: column; background: var(--folder); color: #26352E; transition: height .25s ease; }
+.sheet.dragging { transition: none; }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+
+/* Square tab attached to the folder's top edge: ink border, hard shadow, grip | title.
+   Its bottom border is dropped and it overlaps the folder border so the two read as one shape. */
+.sheet { border-top: 2px solid #26352E; box-shadow: none; }
+.sheet-handle { position: absolute; left: 32px; top: -36px; height: 38px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; background: var(--folder); border: 2px solid #26352E; border-bottom: 0; box-shadow: 3px -3px 0 #26352E; cursor: ns-resize; touch-action: pan-x; user-select: none; font: 700 12px/1 var(--font); text-transform: uppercase; letter-spacing: .06em; color: #26352E; }
+.sheet-handle::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--folder); } /* hides the folder border under the tab */
+.sheet-handle:hover { background: color-mix(in srgb, var(--folder) 80%, white); }
+.sheet-handle:hover::after { background: color-mix(in srgb, var(--folder) 80%, white); }
+.sheet-handle:focus-visible { outline: 2px solid #4F3F7A; outline-offset: 3px; }
+.sheet-grip { display: grid; gap: 3px; }
+.sheet-grip i { display: block; width: 14px; height: 2px; background: #26352E; }
+.sheet-title { white-space: nowrap; }
+
+.sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px 16px; }
+.sheet-body[inert] { visibility: hidden; }
+
+/* While resizing, nothing on the page should become selected. */
+body:has(.sheet.dragging) { user-select: none; cursor: ns-resize; }

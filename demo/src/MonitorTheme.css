@@ -1,0 +1,88 @@
+/* Neo-brutalist look for the Monitor panel only: hard ink borders, offset shadows, mono labels, purple accent. */
+.sheet { --ink: #26352E; --purple: #4F3F7A; --purple-soft: #E6E2F1;   }
+.sheet-body { color: var(--ink); }
+.sheet h2 { margin: 0 0 10px; font: 700 20px/1.1 var(--font); letter-spacing: -.01em; text-transform: uppercase; }
+.sheet h2 small { margin-left: 8px; padding: 1px 6px; font: 600 11px var(--font); text-transform: none; color: #433568; background: var(--purple-soft); border: 1px solid #B3A6DB; }
+
+/* Cards */
+.sheet .card, .sheet .mcard { background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 14px; border-radius: 0; }
+.sheet .merchant aside { display: grid; gap: 16px; }
+.sheet .activity { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .sheet .activity { grid-template-columns: 1fr; } }
+.sheet summary { font: 700 12px var(--font); text-transform: uppercase; cursor: pointer; }
+.sheet .muted { color: #6b7280; }
+.sheet .hint { font: 11px var(--font); color: #a06000; }
+
+/* Controls */
+.sheet button { font: 600 11px var(--font); color: var(--ink); background: #fff; border: 1px solid var(--ink); border-radius: 0; box-shadow: 1px 1px 0 var(--ink); padding: 3px 9px; cursor: pointer; }
+.sheet button:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+.sheet button:hover:not(:disabled) { background: var(--purple-soft); }
+.sheet button:focus-visible, .sheet input:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.sheet .primary { background: var(--purple); color: #fff; border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.sheet .primary:hover:not(:disabled) { background: #433568; }
+.sheet .seg { display: inline-flex; box-shadow: 1px 1px 0 var(--ink); } .sheet .seg button { box-shadow: none; }
+.sheet .seg button + button { border-left: 0; }
+.sheet .seg [aria-pressed='true'] { background: var(--ink); color: #fff; }
+.sheet input { font: 12px var(--font); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 4px 6px; width: 100%; box-sizing: border-box; min-width: 0; text-overflow: ellipsis; }
+.sheet label { display: block; margin-bottom: 8px; font: 600 10px var(--font); text-transform: uppercase; color: #4a4a4a; }
+.sheet code { font: 11px var(--font); background: #D9DAD9; padding: 0 4px; }
+
+/* Orders */
+.sheet table { width: 100%; border-collapse: collapse; font: 12px var(--font); }
+.sheet th { text-align: left; font-size: 10px; text-transform: uppercase; color: #4a4a4a; border-bottom: 2px solid var(--ink); padding: 4px; }
+.sheet td { padding: 5px 4px; border-bottom: 1px solid #BDBEBD; }
+.sheet .pill { display: inline-block; padding: 0 6px; font: 700 10px var(--font); text-transform: uppercase; border: 1px solid currentColor; }
+
+/* Trace strip under the diagram */
+.sheet .live .name { fill: var(--ink); } .sheet .live .name.on { fill: var(--purple); }
+.trace-strip { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px -14px -14px; padding: 8px 14px; background: #D9DAD9; border-top: 2px solid var(--ink); font: 11px var(--font); }
+.trace-tag { padding: 1px 8px; font-weight: 700; background: #fff; border: 1px solid var(--ink); }
+.trace-tag.on { background: var(--purple); color: #fff; }
+.trace-label { flex: 1; min-width: 160px; font-weight: 700; }
+.trace-pin { color: #4a4a4a; }
+
+/* Logs */
+.log-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; } .log-head h2 { flex: 1; margin: 0; }
+.log-hint { margin: 0 0 8px; font: 11px var(--font); color: #6b7280; }
+.sheet .log-list { display: grid; gap: 6px; max-height: 58vh; overflow-y: auto; padding: 0 4px 0 0; margin: 0; list-style: none; }
+.log-row { background: #fff; border: 1px solid rgb(26 26 26 / .4); transition: border-color .15s, background-color .15s; }
+.log-row:hover { border-color: var(--purple); background: #EFEDF6; }
+.log-row.k-webhook { border-left: 4px solid var(--purple); }
+.log-row.nested { margin-left: 14px; }
+.log-row.pinned { background: var(--purple-soft); border-color: var(--purple); border-left: 6px solid var(--purple); }
+.sheet .log-pin { display: block; width: 100%; text-align: left; background: transparent; border: 0; box-shadow: none; padding: 8px; font: 11px var(--font); }
+.sheet .log-pin:hover:not(:disabled) { background: transparent; }
+.log-top { display: flex; align-items: center; gap: 8px; }
+.method { padding: 0 6px; font-weight: 700; font-size: 9px; color: #fff; background: var(--ink); }
+.method.m-get { color: #1e293b; background: #e2e8f0; border: 1px solid #94a3b8; } .method.m-error { background: #cc0000; } .method.m-note { background: #64748b; }
+.log-path { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-code { font-weight: 700; font-size: 10px; }
+.chip { padding: 0 5px; font-size: 9px; font-weight: 700; border: 1px solid currentColor; }
+.chip.c-ok { color: #008a38; background: rgb(0 170 68 / .12); } .chip.c-bad { color: #cc0000; background: rgb(204 0 0 / .1); }
+.chip.c-hook { color: #4F3F7A; background: var(--purple-soft); } .chip.c-warn { color: #a06000; background: rgb(224 182 74 / .2); }
+.log-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 10px; color: #6b7280; }
+.sheet .log-more { margin: 0 8px 8px; font-size: 10px; }
+.sheet .ev-body { margin: 0 8px 8px; padding: 8px; font: 11px var(--font); background: #D9DAD9; max-height: 220px; overflow: auto; }
+
+/* Setup form: compact intro text, inputs stay inside the card. */
+.sheet .setup { margin-top: 8px; }
+.sheet .setup > .muted { font-size: 10px; line-height: 1.4; margin: 0 0 10px; overflow-wrap: anywhere; }
+.sheet .setup code { font-size: 10px; overflow-wrap: anywhere; }
+.sheet .setup label { margin-bottom: 6px; }
+.sheet .setup input { margin-top: 2px; }
+
+/* Logs: compact rows that never overflow the card. */
+.sheet .log { min-width: 0; }
+.sheet .log-hint { font-size: 10px; margin: 0 0 6px; }
+.sheet .log-pin { padding: 5px 8px; font-size: 10px; box-sizing: border-box; }
+.sheet .log-top { gap: 6px; min-width: 0; }
+.sheet .log-sub { flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; font-size: 9px; }
+.sheet .log-more { margin: 0 8px 6px; padding: 1px 6px; font-size: 9px; }
+.sheet .ev-body { margin: 0 8px 6px; padding: 6px; font-size: 10px; max-height: 160px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet .log-head .seg button, .sheet .log-head > button { padding: 2px 8px; font-size: 10px; }
+.sheet .log-list { max-height: 50vh; }
+
+/* Orders: checkout link for unpaid invoices. */
+.sheet .order-checkout { display: inline-block; padding: 2px 8px; font: 700 10px var(--font); text-transform: uppercase; color: #fff; background: var(--purple); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); text-decoration: none; }
+.sheet .order-checkout:hover { background: var(--ink); }
+.sheet .order-checkout:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }

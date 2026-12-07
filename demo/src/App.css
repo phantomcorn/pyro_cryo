@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root { --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+body { background: #BDBEBD; font-family: var(--font); color: #26352E; }
+button, input, pre, code, summary, table, select, textarea { font-family: inherit; }
+svg text { font-family: var(--font); }
+/* Unstyled: browser defaults, plus only what the watcher eye needs to function. */
+nav button[aria-selected='true'], [aria-pressed='true'] { font-weight: bold; }
+.nested { margin-left: 1em; }
+
+.eye { position: fixed; top: 16px; right: 20px; z-index: 30; width: 110px; height: 96px; display: inline-flex; align-items: center; justify-content: center; }
+.eye-online { --iris-a: #4F3F7A; --iris-b: #B3A6DB; } .eye-unknown { --iris-a: #b45309; --iris-b: #f59e0b; }
+.iris-outer { fill: var(--iris-a); } .iris-inner { fill: var(--iris-b); }
+.eye-tip { display: none; position: absolute; top: 100px; right: 0; width: 240px; flex-direction: column; padding: 6px 10px; background: #fff; color: #26352E; border: 2px solid #26352E; box-shadow: 3px 3px 0 #26352E; font: 11px var(--font); }
+.eye:hover .eye-tip, .eye:focus .eye-tip { display: flex; }
+.eye.dismissed .eye-tip { display: none; }
+
+.block { animation: flow 3.4s linear infinite; }
+.eye-unknown .block { animation-play-state: paused; opacity: .35; }
+@keyframes flow { from { transform: translateX(20px); } to { transform: translateX(350px); } }
+@media (prefers-reduced-motion: reduce) { .block { animation: none; transform: translateX(187px); } .block:nth-child(n+2) { display: none; } }
+
+/* Activity: diagram beside the logs. */
+.activity { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .activity { grid-template-columns: 1fr; } }
+.ev-body { max-height: 240px; overflow: auto; margin: 0 0 6px; }
+
+/* Monitor body: setup/orders on the left, activity on the right. */
+.merchant { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .merchant { grid-template-columns: 1fr; } }
+
+/* Text for screen readers only; adds no visible styling. */
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
