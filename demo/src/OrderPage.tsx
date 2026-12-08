@@ -16,8 +16,9 @@ const FINAL = new Set(['PAID', 'EXPIRED'])
 function describe(status: string) {
   if (status === 'PAID') return { tone: 'paid', label: 'Paid', text: 'Your payment has been received. Thank you for your order.' }
   if (status === 'EXPIRED') return { tone: 'failed', label: 'Expired', text: 'This invoice expired before a payment was received.' }
+  if (status === 'PENDING') return { tone: 'detected', label: 'Payment detected', text: 'We have seen your payment on the blockchain and are waiting for it to be confirmed. This page updates on its own.' }
   if (status === 'REVERTED') return { tone: 'pending', label: 'Payment pending', text: 'The payment was reversed on chain. We are still waiting for it to settle.' }
-  return { tone: 'pending', label: 'Payment pending', text: 'We have not received confirmation of your payment yet. This page updates on its own.' }
+  return { tone: 'pending', label: 'Payment pending', text: 'We have not seen your payment yet. This page updates on its own.' }
 }
 
 export function OrderPage({ invoiceId }: { invoiceId: string }) {
