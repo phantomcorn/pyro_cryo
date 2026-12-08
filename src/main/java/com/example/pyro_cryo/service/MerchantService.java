@@ -33,7 +33,7 @@ public class MerchantService implements UserDetailsService {
 
     public MerchantDto create(MerchantCreateDto merchantCreateDto) {
 
-        if (merchantRepository.existsById(merchantCreateDto.getMerchantAddress())) {
+        if (merchantRepository.existsById(merchantCreateDto.getUsername())) {
             return new MerchantDto(null, null, null, null, null, null, null);
         }
 

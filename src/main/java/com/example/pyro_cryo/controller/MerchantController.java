@@ -5,6 +5,7 @@ import com.example.pyro_cryo.dto.MerchantDto;
 import com.example.pyro_cryo.dto.MerchantLoginDto;
 import com.example.pyro_cryo.dto.request.MerchantCreateRequest;
 import com.example.pyro_cryo.dto.request.MerchantLoginRequest;
+import com.example.pyro_cryo.dto.response.MerchantRegisterResponse;
 import com.example.pyro_cryo.service.MerchantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -21,7 +22,7 @@ public class MerchantController {
     MerchantService merchantService;
 
     @PostMapping("/api/merchant/register")
-    public ResponseEntity<String> registerMerchant(@RequestBody MerchantCreateRequest merchantCreateRequest) {
+    public ResponseEntity<MerchantRegisterResponse> registerMerchant(@RequestBody MerchantCreateRequest merchantCreateRequest) {
 
         MerchantCreateDto merchantCreateDto = MerchantCreateDto
                 .builder()
@@ -35,10 +36,10 @@ public class MerchantController {
 
         MerchantDto merchantDto = merchantService.create(merchantCreateDto);
         if (merchantDto.address() == null) {
-            return ResponseEntity.ok("Duplicate entry");
+            return ResponseEntity.ok(new MerchantRegisterResponse("Duplicate entry", null));
         }
 
-        return ResponseEntity.ok("Success");
+        return ResponseEntity.ok(new MerchantRegisterResponse("Success", merchantDto.secretKey()));
 
     }
 

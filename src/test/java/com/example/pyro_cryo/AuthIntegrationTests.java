@@ -24,6 +24,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigInteger;
@@ -128,6 +129,67 @@ public class AuthIntegrationTests {
         Assertions.assertTrue(encoder.matches(password, found.getPassword()));
         Assertions.assertNotEquals(found.getPassword(), password);
 
+    }
+
+    @Test
+    public void registerReturnsWebhookSecretMatchingStoredSecret() throws Exception {
+        MerchantCreateRequest request = new MerchantCreateRequest(
+                "second-merchant",
+                password,
+                "Merchant B",
+                "0x" + repeat('3', 40),
+                "https://www.google.com",
+                "www.google.com/confirm/{invoiceId}"
+        );
+
+        MvcResult result = mockMvc.perform(
+                post("/api/merchant/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(request))
+        ).andExpect(
+                status().isOk()
+        ).andReturn();
+
+        JsonNode body = json.readTree(result.getResponse().getContentAsString());
+        Assertions.assertEquals("Success", body.get("status").asString());
+        Assertions.assertEquals(
+                merchantRepository.findById("second-merchant").get().getSecretKey(),
+                body.get("webhookSecret").asString()
+        );
+    }
+
+    @Test
+    public void duplicateUsernameReturnsNoSecretAndLeavesMerchantUntouched() throws Exception {
+        Merchant before = merchantRepository.findById(username).get();
+        String passwordBefore = before.getPassword();
+        String secretBefore = before.getSecretKey();
+        String addressBefore = before.getAddress();
+
+        MerchantCreateRequest request = new MerchantCreateRequest(
+                username,
+                "attacker-password",
+                "Attacker",
+                "0x" + repeat('9', 40),
+                "https://evil.example",
+                "evil.example/{invoiceId}"
+        );
+
+        MvcResult result = mockMvc.perform(
+                post("/api/merchant/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(request))
+        ).andExpect(
+                status().isOk()
+        ).andReturn();
+
+        JsonNode body = json.readTree(result.getResponse().getContentAsString());
+        Assertions.assertEquals("Duplicate entry", body.get("status").asString());
+        Assertions.assertFalse(body.has("webhookSecret"));
+
+        Merchant after = merchantRepository.findById(username).get();
+        Assertions.assertEquals(passwordBefore, after.getPassword());
+        Assertions.assertEquals(secretBefore, after.getSecretKey());
+        Assertions.assertEquals(addressBefore, after.getAddress());
     }
 
     @Test
