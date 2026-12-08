@@ -19,6 +19,10 @@ spring:
       org:
         springframework:
           security=DEBUG:
+  config:
+    import: optional:file:.env[.properties]
+  profiles:
+    default: local
 rpc:
   endpoint-url: ${RPC_ENDPOINT_URL}
 sepolia:
