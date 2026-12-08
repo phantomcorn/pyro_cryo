@@ -57,7 +57,7 @@ function LogRow({ ev, nested, pinned, onHover, onPin }: { ev: LogEvent; nested: 
 }
 
 function Setup({ config }: { config: MerchantConfig | null }) {
-  const [form, setForm] = useState({ merchantAddress: '0x207F6986e453D5AEcaDa283E252fb78946E38A37', tokenAddress: '0x1c7d4b196cb0c7b01d743fbc6116a902379c7238', tokenDecimals: '6', returnUrl: 'http://localhost:5173/order/{invoiceId}', webhookSecret: '', apiKey: '' })
+  const [form, setForm] = useState({ merchantAddress: '0x207F6986e453D5AEcaDa283E252fb78946E38A37', tokenAddress: '0x1c7d4b196cb0c7b01d743fbc6116a902379c7238', tokenDecimals: '6', webhookSecret: '', apiKey: '' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value })
@@ -85,12 +85,11 @@ function Setup({ config }: { config: MerchantConfig | null }) {
       <form onSubmit={submit} className="setup">
         <p className="muted">
           Registers a new <code>{config?.username}</code>-&lt;random&gt; merchant on {config?.pyroUrl}, logs in, mints an API key, and takes the webhook secret from the registration response.
-          Webhooks go to <code>{config?.webhookUrl}</code>.
+          Webhooks go to <code>{config?.webhookUrl}</code>; buyers return to <code>{config?.returnUrl}</code>.
         </p>
         <label htmlFor="setup-merchantAddress">Merchant wallet address<input id="setup-merchantAddress" value={form.merchantAddress} onChange={set('merchantAddress')} placeholder={config?.merchantAddress || '0x…'} /></label>
         <label htmlFor="setup-tokenAddress">Token address (ERC-20)<input id="setup-tokenAddress" value={form.tokenAddress} onChange={set('tokenAddress')} placeholder={config?.tokenAddress || '0x…'} /></label>
         <label htmlFor="setup-tokenDecimals">Token decimals<input id="setup-tokenDecimals" value={form.tokenDecimals} onChange={set('tokenDecimals')} inputMode="numeric" /></label>
-        <label htmlFor="setup-returnUrl">Return URL ({'{invoiceId}'} is filled in)<input id="setup-returnUrl" value={form.returnUrl} onChange={set('returnUrl')} placeholder={config?.returnUrl || 'https://…/order/{invoiceId}'} /></label>
         <details>
           <summary>Already registered? Paste credentials</summary>
           <label htmlFor="setup-apiKey">API key<input id="setup-apiKey" value={form.apiKey} onChange={set('apiKey')} placeholder={config?.apiKey || 'skips registration'} /></label>
