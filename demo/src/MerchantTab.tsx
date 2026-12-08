@@ -102,8 +102,6 @@ function Setup({ config }: { config: MerchantConfig | null }) {
   )
 }
 
-const STATUS: Record<string, string> = { CREATED: 'Awaiting payment', PENDING: 'Payment received · confirming', PAID: 'Paid', REVERTED: 'Payment reversed' }
-
 function Orders({ orders, pyroUrl, onCheckout }: { orders: Order[]; pyroUrl?: string; onCheckout: (url: string) => void }) {
   return (
     <div className="card">
@@ -119,7 +117,7 @@ function Orders({ orders, pyroUrl, onCheckout }: { orders: Order[]; pyroUrl?: st
               <tr key={o.invoiceId}>
                 <td title={o.invoiceId}><code>{o.invoiceId.slice(0, 10)}…</code></td>
                 <td>{o.amount}</td>
-                <td><span className={`pill s-${o.status}`}>{STATUS[o.status] ?? o.status}</span></td>
+                <td><span className={`pill s-${o.status}`}>{o.status}</span></td>
                 <td>{pyroUrl && (o.status === 'CREATED' || o.status === 'PENDING') && <button type="button" className="order-checkout" onClick={() => onCheckout(checkoutPageUrl(pyroUrl, o.invoiceId))} aria-label={`Checkout invoice ${o.invoiceId.slice(0, 10)} in the shop window`}>Checkout</button>}</td>
               </tr>
             ))}
