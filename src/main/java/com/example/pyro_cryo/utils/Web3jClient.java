@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.web3j.crypto.Credentials;
 import org.web3j.crypto.Hash;
@@ -31,8 +32,7 @@ import org.web3j.utils.Numeric;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -236,9 +236,12 @@ public class Web3jClient {
     }
 
 
+    static String typedDataTemplate() throws IOException {
+        return new ClassPathResource("static/typedData.json").getContentAsString(StandardCharsets.UTF_8);
+    }
+
     public static NewSignatureDto signTypedMesssge(Web3j web3j, Credentials credentials, PayRequestDto dto) throws IOException {
-        String jsonMessageString = Files.readString(Paths.get("src/main/resources/static/typedData.json").toAbsolutePath());
-        JsonObject jsonObject = new JsonObject(jsonMessageString);
+        JsonObject jsonObject = new JsonObject(typedDataTemplate());
         BigInteger deadline = getTimestamp(web3j).add(FIVE_MINUTES);
         jsonObject.getJsonObject("message").put("id", dto.getHashId());
         jsonObject.getJsonObject("message").put("tokenAddr", dto.getTokenAddress());
