@@ -4,6 +4,7 @@ import com.example.pyro_cryo.config.filter.ApiKeyFilter;
 import com.example.pyro_cryo.config.filter.JwtFilter;
 import com.example.pyro_cryo.service.MerchantService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -35,13 +36,16 @@ public class SecurityConfig {
     @Autowired
     ApiKeyFilter apiKeyFilter;
 
+    @Value("${checkout-frame-ancestors}")
+    String frameAncestors;
+
     @Bean
     SecurityFilterChain newFilterChain(HttpSecurity http) {
         return http
                 .headers(h -> h
                         .frameOptions(f -> f.disable())
                         .contentSecurityPolicy(c -> c.policyDirectives(
-                                "frame-ancestors 'self' http://localhost:5173"
+                                "frame-ancestors 'self' " + frameAncestors
                         ))
                 )
                 .csrf((csrf) -> csrf.disable())

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -33,7 +34,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.web3j.utils.Strings.repeat;
 
@@ -51,6 +54,9 @@ public class AuthIntegrationTests {
 
     @Autowired
     JsonMapper json;
+
+    @Value("${checkout-frame-ancestors}")
+    String frameAncestors;
 
     @Autowired
     MerchantRepository merchantRepository;
@@ -190,6 +196,15 @@ public class AuthIntegrationTests {
         Assertions.assertEquals(passwordBefore, after.getPassword());
         Assertions.assertEquals(secretBefore, after.getSecretKey());
         Assertions.assertEquals(addressBefore, after.getAddress());
+    }
+
+    @Test
+    public void responsesAllowFramingOnlyByTheConfiguredOrigin() throws Exception {
+        mockMvc.perform(get("/api/watcher/health"))
+                .andExpect(header().string(
+                        "Content-Security-Policy",
+                        "frame-ancestors 'self' " + frameAncestors
+                ));
     }
 
     @Test

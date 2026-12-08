@@ -24,3 +24,4 @@ rpc:
 sepolia:
   private-key: ${SEPOLIA_PRIVATE_KEY}
 checkout-base-url: ${CHECKOUT_BASE_URL:http://localhost:8080}
+checkout-frame-ancestors: ${FRAME_ANCESTORS:http://localhost:5173}
