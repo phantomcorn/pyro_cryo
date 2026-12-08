@@ -84,7 +84,7 @@ function Setup({ config }: { config: MerchantConfig | null }) {
       </summary>
       <form onSubmit={submit} className="setup">
         <p className="muted">
-          Registers <code>{config?.username}</code> on {config?.pyroUrl}, logs in, mints an API key, and reads the webhook secret from Postgres.
+          Registers a new <code>{config?.username}</code>-&lt;random&gt; merchant on {config?.pyroUrl}, logs in, mints an API key, and takes the webhook secret from the registration response.
           Webhooks go to <code>{config?.webhookUrl}</code>.
         </p>
         <label htmlFor="setup-merchantAddress">Merchant wallet address<input id="setup-merchantAddress" value={form.merchantAddress} onChange={set('merchantAddress')} placeholder={config?.merchantAddress || '0x…'} /></label>

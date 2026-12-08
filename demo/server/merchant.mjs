@@ -7,6 +7,8 @@ import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto'
 
 const PORT = Number(process.env.MERCHANT_PORT ?? 4000)
 
+const usernameBase = process.env.MERCHANT_USERNAME ?? 'demo-shop'
+
 const config = {
   pyroUrl: process.env.PYRO_URL ?? 'http://localhost:8080',
   // URL pyro_cryo will POST webhooks to (stored as the merchant's `uri` at registration)
@@ -194,6 +196,7 @@ async function setup(req, res) {
   const wantRegister = input.register !== false && !input.apiKey
   if (wantRegister) {
     if (!input.webhookSecret) config.webhookSecret = '' // the merchant row (and its secret) may be new
+    config.username = `${input.username || usernameBase}-${randomUUID().slice(0, 8)}`
     if (!config.merchantAddress) return json(res, 400, { error: 'merchantAddress required' })
     const reg = await callPyro('POST', '/api/merchant/register', {
       body: { username: config.username, password: config.password, name: 'Demo Shop', merchantAddress: config.merchantAddress, uri: config.webhookUrl, returnUrl: config.returnUrl },
