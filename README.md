@@ -1,6 +1,13 @@
 # Pyro Cryo (Grilled by Claude)
 Crypto payment gateway using Spring Boot API and Web3j watcher
 
+## Repo layout
+
+- `src/`: Spring Boot merchant service and web3j watcher (root Gradle project)
+- `contract/`: Solidity contracts (Hardhat)
+- `demo/`: demo shop and merchant server (Vite + Node)
+- `compose.yaml`, `Dockerfile`: run everything with `docker compose up -d --build`
+
 ## TODO
 ### Features
 - [x] CryptoRail smart contract
