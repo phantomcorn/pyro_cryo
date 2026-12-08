@@ -4,7 +4,6 @@
 // Everything it sees is pushed to the Monitor panel over SSE.
 import { createServer } from 'node:http'
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto'
-import { execFile } from 'node:child_process'
 
 const PORT = Number(process.env.MERCHANT_PORT ?? 4000)
 
@@ -20,7 +19,6 @@ const config = {
   tokenDecimals: Number(process.env.TOKEN_DECIMALS ?? 6), // USDC has 6 decimals
   apiKey: process.env.PYRO_API_KEY ?? '', // raw key (no username prefix)
   webhookSecret: process.env.WEBHOOK_SECRET ?? '', // base64 HS256 key, shared with pyro_cryo
-  pgContainer: process.env.PG_CONTAINER ?? '', // empty = auto-detect the running postgres:17 container
 }
 
 /** @type {{id:string,ts:number,kind:string,title:string,[k:string]:unknown}[]} */
@@ -184,7 +182,7 @@ async function watcher(_req, res) {
   }
 }
 
-/** One-click setup: register merchant, log in, mint API key, (best effort) read webhook secret from Postgres. */
+/** One-click setup: register merchant (the response carries the webhook secret once), log in, mint API key. */
 async function setup(req, res) {
   const input = tryParse(await readBody(req)) || {}
   for (const k of ['merchantAddress', 'tokenAddress', 'username', 'password', 'pyroUrl', 'webhookUrl', 'returnUrl']) if (input[k]) config[k] = String(input[k])
@@ -196,13 +194,13 @@ async function setup(req, res) {
   const wantRegister = input.register !== false && !input.apiKey
   if (wantRegister) {
     if (!input.webhookSecret) config.webhookSecret = '' // the merchant row (and its secret) may be new
-    if (!process.env.PG_CONTAINER) config.pgContainer = '' // compose project/container may have been renamed
     if (!config.merchantAddress) return json(res, 400, { error: 'merchantAddress required' })
     const reg = await callPyro('POST', '/api/merchant/register', {
       body: { username: config.username, password: config.password, name: 'Demo Shop', merchantAddress: config.merchantAddress, uri: config.webhookUrl, returnUrl: config.returnUrl },
       label: 'POST /api/merchant/register (setup)',
     })
     if (reg.status === 0) return json(res, 502, { error: 'pyro_cryo unreachable' })
+    if (typeof reg.body?.webhookSecret === 'string') config.webhookSecret = reg.body.webhookSecret
     const login = await callPyro('POST', '/api/merchant/login', { body: { username: config.username, password: config.password }, label: 'POST /api/merchant/login (setup)' })
     if (login.status !== 200) return json(res, 502, { error: 'login failed', detail: login.body })
     const cookie = login.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith('access_token='))
@@ -210,22 +208,7 @@ async function setup(req, res) {
     if (key.status !== 200 || typeof key.body !== 'string') return json(res, 502, { error: 'key creation failed', detail: key.body })
     config.apiKey = key.body
   }
-  if (!config.webhookSecret) {
-    // Compose names the container after the project folder, so find the running postgres instead of hardcoding it.
-    if (!config.pgContainer) {
-      config.pgContainer = await new Promise((resolve) =>
-        execFile('docker', ['ps', '--filter', 'ancestor=postgres:17', '--format', '{{.Names}}'], { timeout: 5000 }, (_e, out) => resolve(out?.split('\n')[0]?.trim() ?? '')))
-    }
-    await new Promise((resolve) => {
-      execFile('docker', ['exec', config.pgContainer, 'psql', '-U', 'crypto', '-d', 'pyro_cryo', '-At', '-c', `select secret_key from merchant where username='${config.username.replace(/'/g, '')}'`],
-        { timeout: 8000 }, (err, out) => {
-          const v = out?.trim()
-          if (!err && v) { config.webhookSecret = v; emit({ kind: 'note', title: 'Webhook secret read from Postgres (docker exec)' }) }
-          else emit({ kind: 'note', title: 'Could not read webhook secret from Postgres; paste it in Setup to verify webhook signatures' })
-          resolve()
-        })
-    })
-  }
+  if (!config.webhookSecret) emit({ kind: 'note', title: 'No webhook secret returned (merchant already registered); paste it in Setup to verify webhook signatures' })
   pushState()
   json(res, 200, publicConfig())
 }

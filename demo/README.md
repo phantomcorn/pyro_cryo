@@ -23,7 +23,7 @@ npm install
 npm run dev        # merchant server on :4000 + Vite UI on :5173
 ```
 
-Open the **Merchant** tab → **Setup**, enter a merchant wallet address and the ERC-20 token address, press *Register & configure*. It registers the merchant (webhook URI `http://localhost:4000/webhook`, `returnUrl` `http://localhost:5173/order/{invoiceId}`), logs in, mints an API key, and reads the webhook secret from the running `postgres:17` container (auto-detected; override with `PG_CONTAINER`). Config can also come from env: `PYRO_URL`, `MERCHANT_ADDRESS`, `TOKEN_ADDRESS`, `TOKEN_DECIMALS`, `PYRO_API_KEY`, `WEBHOOK_SECRET`, `WEBHOOK_URL`, `RETURN_URL`.
+Open the **Merchant** tab → **Setup**, enter a merchant wallet address and the ERC-20 token address, press *Register & configure*. It registers the merchant (webhook URI `http://localhost:4000/webhook`, `returnUrl` `http://localhost:5173/order/{invoiceId}`), logs in, mints an API key, and takes the webhook secret from the registration response (pyro_cryo returns it once). If the merchant already exists no secret is returned, so paste it into Setup or set `WEBHOOK_SECRET`. Config can also come from env: `PYRO_URL`, `MERCHANT_ADDRESS`, `TOKEN_ADDRESS`, `TOKEN_DECIMALS`, `PYRO_API_KEY`, `WEBHOOK_SECRET`, `WEBHOOK_URL`, `RETURN_URL`.
 
 The UI must stay on `http://localhost:5173`: pyro_cryo only allows that origin to frame its checkout page (`frame-ancestors`), and the return URL points there.
 
